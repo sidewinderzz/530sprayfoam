@@ -4,6 +4,11 @@
 [build]
   publish = "."
   command = "echo 'static site — nothing to build'"
+  # Netlify bills 15 credits per production deploy. Skip it when a merge only
+  # touches notes or the local mock server (Markdown files, tools/). Exit 0
+  # means skip. Anything else changed deploys as usual, and with no earlier
+  # build to compare against (first build, a manual redeploy) it deploys.
+  ignore = 'test -n "$CACHED_COMMIT_REF" && test "$CACHED_COMMIT_REF" != "$COMMIT_REF" && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)*.md" ":(exclude)tools"'
 
 [functions]
   directory = "netlify/functions"
